@@ -1,26 +1,426 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------ */
+/*  Design tokens — white base + a living seven-color rainbow accent  */
+/* ------------------------------------------------------------------ */
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #0b1220;
+
+  /* Seven secondary colors (the rainbow) */
+  --c1: #ff3b3b; /* red    */
+  --c2: #ff9f1c; /* orange */
+  --c3: #ffd23f; /* yellow */
+  --c4: #2ec27e; /* green  */
+  --c5: #2bb3ff; /* blue   */
+  --c6: #6457ff; /* indigo */
+  --c7: #b14bff; /* violet */
+
+  /* Frosted glass surfaces — no own color, just blur what's behind */
+  --glass-bg: rgba(255, 255, 255, 0.45);
+  --glass-border: rgba(255, 255, 255, 0.7);
+  --glass-shadow: 0 12px 40px rgba(15, 23, 42, 0.18);
+  --glass-text: var(--foreground);
+  --glass-blur: 24px;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-c1: var(--c1);
+  --color-c2: var(--c2);
+  --color-c3: var(--c3);
+  --color-c4: var(--c4);
+  --color-c5: var(--c5);
+  --color-c6: var(--c6);
+  --color-c7: var(--c7);
+  --font-sans: var(--font-jakarta);
+  --font-display: var(--font-sora);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  height: 100%;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+/* Headings use the display font for a distinctive look */
+h1,
+h2,
+h3 {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  letter-spacing: -0.02em;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Background video layers                                           */
+/* ------------------------------------------------------------------ */
+.bg-video {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+
+/* Soft white veil so glass cards stay legible over the video */
+.bg-veil {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.35),
+    rgba(255, 255, 255, 0.6)
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Glass surfaces                                                    */
+/* ------------------------------------------------------------------ */
+.glass {
+  /* Tailwind's backdrop utilities use its var-based filter, which the
+     Lightning CSS pass keeps (a raw `backdrop-filter` here gets stripped). */
+  @apply backdrop-blur-xl backdrop-saturate-150;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  border-radius: 1.25rem;
+  color: var(--glass-text);
+}
+
+/* A glass card whose border carries the moving rainbow */
+.glass-rainbow {
+  position: relative;
+  border-radius: 1.25rem;
+}
+
+.glass-rainbow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(
+    120deg,
+    var(--c1),
+    var(--c2),
+    var(--c3),
+    var(--c4),
+    var(--c5),
+    var(--c6),
+    var(--c7),
+    var(--c1)
+  );
+  background-size: 300% 300%;
+  animation: rainbow-pan 12s linear infinite;
+  /* Show only the border ring */
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Rainbow text + animated gradient helpers                         */
+/* ------------------------------------------------------------------ */
+.rainbow-text {
+  background: linear-gradient(
+    120deg,
+    var(--c1),
+    var(--c4),
+    var(--c5),
+    var(--c7),
+    var(--c1)
+  );
+  background-size: 300% 300%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: rainbow-pan 10s linear infinite;
+}
+
+@keyframes rainbow-pan {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 300% 50%;
+  }
+}
+
+/* Nav link with an animated rainbow underline (hover + active page) */
+.nav-link {
+  position: relative;
+  font-weight: 700;
+  color: rgba(11, 18, 32, 0.65);
+  transition: color 0.2s ease;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: var(--foreground);
+}
+
+/* Pastel gradient text matching the soft background palette */
+.nav-rainbow {
+  background: linear-gradient(
+    90deg,
+    #ff8fb1,
+    #c79bf5,
+    #8fb6ff,
+    #76d4c8,
+    #ffb27a,
+    #ff8fb1
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: rainbow-pan 12s linear infinite;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--c1),
+    var(--c3),
+    var(--c4),
+    var(--c5),
+    var(--c7)
+  );
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s ease;
+}
+
+.nav-link:hover::after,
+.nav-link.active::after {
+  transform: scaleX(1);
+}
+
+/* Rainbow ring around the profile avatar */
+.avatar-ring {
+  border-radius: 9999px;
+  padding: 2px;
+  background: linear-gradient(120deg, var(--c1), var(--c5), var(--c7));
+  background-size: 200% 200%;
+  transition: transform 0.2s ease;
+  animation: rainbow-pan 8s linear infinite;
+}
+
+.avatar-ring:hover {
+  transform: translateY(-1px) scale(1.05);
+}
+
+/* Flat top bar — attached to the top edge, not floating */
+.glass-bar {
+  @apply backdrop-blur-xl backdrop-saturate-150;
+  background: var(--glass-bg);
+  border-bottom: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  color: var(--glass-text);
+}
+
+/* Glassy button matching the bar's tint, with sharper corners */
+.btn-glass {
+  background: rgba(255, 255, 255, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  color: var(--foreground);
+  font-weight: 600;
+  border-radius: 0.55rem;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.btn-glass:hover {
+  background: rgba(255, 255, 255, 0.5);
+  transform: translateY(-1px);
+}
+
+/* White button with a faint iridescent (toward-rainbow) sheen */
+.btn-iri {
+  background:
+    linear-gradient(
+      120deg,
+      rgba(255, 59, 59, 0.12),
+      rgba(255, 159, 28, 0.1),
+      rgba(46, 194, 126, 0.1),
+      rgba(43, 179, 255, 0.12),
+      rgba(177, 75, 255, 0.12)
+    ),
+    #ffffff;
+  background-size: 200% 100%, auto;
+  background-position: 0% 50%, 0 0;
+  color: var(--foreground);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 9999px;
+  font-weight: 700;
+  box-shadow: var(--glass-shadow);
+  transition: transform 0.2s ease, background-position 0.6s ease;
+}
+
+.btn-iri:hover {
+  transform: translateY(-2px);
+  background-position: 100% 50%, 0 0;
+}
+
+/* Soft seven-color halo so the logo stays visible on light glass */
+.logo-glow {
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.85))
+    drop-shadow(0 0 5px rgba(100, 87, 255, 0.45))
+    drop-shadow(0 0 7px rgba(43, 179, 255, 0.35))
+    drop-shadow(0 0 9px rgba(255, 59, 59, 0.25));
+}
+
+/* Gentle page fade-in to mask navigation pop */
+.animate-fade-in {
+  animation: fade-in 0.6s ease both;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Entrance motion for the auth card */
+.animate-card-in {
+  animation: card-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.94);
+    filter: blur(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+/* Swap motion when toggling login / signup fields */
+.animate-swap {
+  animation: swap-in 0.35s ease both;
+}
+
+@keyframes swap-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Loading spinner */
+.spinner {
+  display: inline-block;
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid rgba(11, 18, 32, 0.25);
+  border-top-color: var(--foreground);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Fiery streak flame */
+.flame {
+  display: inline-block;
+  transform-origin: center bottom;
+  animation: flicker 1.1s ease-in-out infinite;
+}
+
+@keyframes flicker {
+  0%,
+  100% {
+    transform: scale(1) rotate(-3deg);
+    filter: brightness(1);
+  }
+  50% {
+    transform: scale(1.18) rotate(3deg);
+    filter: brightness(1.3);
+  }
+}
+
+/* Urgent countdown */
+.countdown-urgent {
+  color: var(--c1);
+  animation: pulse-urgent 1s ease-in-out infinite;
+}
+
+@keyframes pulse-urgent {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(1.07);
+  }
+}
+
+/* Lock-in flash overlay */
+.lock-flash {
+  animation: lock-flash 0.9s ease-out both;
+}
+
+@keyframes lock-flash {
+  0% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-rainbow::before,
+  .rainbow-text,
+  .nav-rainbow,
+  .avatar-ring {
+    animation: none;
+  }
+  .btn-iri:hover {
+    transform: none;
+  }
+  .animate-card-in,
+  .animate-swap,
+  .flame,
+  .countdown-urgent,
+  .lock-flash {
+    animation: none;
+  }
 }

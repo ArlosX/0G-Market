@@ -54,7 +54,55 @@ export default function PredictView() {
       </h1>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {markets.map((m) => (
+        {/* 0G featured card — full width */}
+        {(() => {
+          const zg = markets.find((m) => m.symbol === "0G");
+          if (!zg) return null;
+          return (
+            <a
+              href="/predict/0G"
+              className="glass col-span-1 sm:col-span-2 lg:col-span-3 flex flex-col gap-4 p-6 transition hover:-translate-y-1"
+              style={{ borderColor: "rgba(255,255,255,0.35)" }}
+            >
+              <div className="flex items-start justify-between">
+                <div className="flex items-center gap-3">
+                  <div
+                    className="h-10 w-10 rounded-full shrink-0"
+                    style={{ background: "linear-gradient(135deg, var(--c5), var(--c6))" }}
+                  />
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <div className="text-2xl font-bold">0G</div>
+                      <span
+                        className="rounded-full px-2 py-0.5 text-xs font-bold rainbow-text"
+                        style={{ background: "rgba(255,255,255,0.12)" }}
+                      >
+                        FEATURED
+                      </span>
+                    </div>
+                    <div className="text-xs text-foreground/60">0G Network</div>
+                  </div>
+                </div>
+                <div
+                  className="text-base font-semibold tabular-nums"
+                  style={{ color: zg.change >= 0 ? "var(--c4)" : "var(--c1)" }}
+                >
+                  {zg.change >= 0 ? "▲" : "▼"} {Math.abs(zg.change)}%
+                </div>
+              </div>
+
+              <Sparkline seed="0G" data={zg.spark} />
+
+              <LivePrice
+                key={zg.price}
+                initial={zg.price}
+                className="text-2xl font-bold tabular-nums rainbow-text"
+              />
+            </a>
+          );
+        })()}
+
+        {markets.filter((m) => m.symbol !== "0G").map((m) => (
           <a
             key={m.symbol}
             href={`/predict/${m.symbol}`}

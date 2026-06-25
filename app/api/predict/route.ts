@@ -1,4 +1,5 @@
 // POST /api/predict — submit a prediction for the current round.
+// GET  /api/predict — fetch the current user's open predictions.
 
 import { NextResponse } from "next/server";
 import { getProfile } from "@/lib/auth-server";
@@ -8,6 +9,23 @@ import { calcReward, DAILY_POINT_CAP, REFERRAL_ACTIVITY_THRESHOLD } from "@/lib/
 const MIN_STAKE = 10;
 const MAX_STAKE = 200;
 const STAKE_STEP = 10;
+
+export async function GET(req: Request) {
+  const profile = await getProfile(req);
+  if (!profile) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+
+  const admin = getSupabaseAdmin();
+  const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+
+  const { data: predictions } = await admin
+    .from("predictions")
+    .select("*, rounds(closes_at, open_price, close_price, market_symbol)")
+    .eq("username", profile.username)
+    .or(`status.eq.open,and(status.in.(won,lost),settled_at.gte.${since})`)
+    .order("created_at", { ascending: false });
+
+  return NextResponse.json({ predictions: predictions ?? [] });
+}
 
 export async function POST(req: Request) {
   const profile = await getProfile(req);
@@ -77,7 +95,6 @@ export async function POST(req: Request) {
     .select("*")
     .single();
   if (predErr) {
-    // Rollback the deduction.
     await admin
       .from("users")
       .update({ total_points: profile.total_points })

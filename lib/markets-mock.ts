@@ -8,6 +8,7 @@ export type Market = {
 };
 
 export const MARKETS: Market[] = [
+  { symbol: "0G", name: "0G Network", price: 0.225, change: 4.20 },
   { symbol: "BTC", name: "Bitcoin", price: 64210.32, change: 1.84 },
   { symbol: "ETH", name: "Ethereum", price: 3120.45, change: -0.92 },
   { symbol: "SOL", name: "Solana", price: 148.7, change: 3.21 },

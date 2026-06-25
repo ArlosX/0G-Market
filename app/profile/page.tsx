@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Header from "@/components/shared/Header";
 import BackgroundVideo from "@/components/shared/BackgroundVideo";
 import ShareCard from "@/components/Profile/ShareCard";
+import OpenPositions from "@/components/Profile/OpenPositions";
 import { useAuth, useRequireAuth } from "@/lib/auth-context";
 import { apiFetch } from "@/lib/session";
 
@@ -179,6 +180,8 @@ export default function ProfilePage() {
             </p>
           )}
         </div>
+
+        <OpenPositions />
 
         <ShareCard
           username={profile.username}

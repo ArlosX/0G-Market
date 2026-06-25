@@ -3,6 +3,9 @@
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
+import { useState, useEffect, useRef } from "react";
+
+type Tx = { label: string; type: "won" | "lost"; points: number; date: string };
 
 type LinkItem = { label: string; href: string };
 export type TabValue = "leaderboard" | "predict" | "agent";
@@ -58,7 +61,26 @@ function AppHeader({
   onSelect?: (t: TabValue) => void;
 }) {
   const pathname = usePathname();
-  const { profile } = useAuth();
+  const { profile, token } = useAuth();
+  const [txs, setTxs] = useState<Tx[]>([]);
+  const [showTxs, setShowTxs] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!token) return;
+    fetch("/api/transactions", { headers: { Authorization: `Bearer ${token}` } })
+      .then((r) => r.json())
+      .then((d) => setTxs(d.transactions ?? []))
+      .catch(() => {});
+  }, [token]);
+
+  useEffect(() => {
+    function onClick(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) setShowTxs(false);
+    }
+    document.addEventListener("mousedown", onClick);
+    return () => document.removeEventListener("mousedown", onClick);
+  }, []);
   // Controlled (hub) uses activeTab; elsewhere highlight by route.
   const current: TabValue | undefined =
     activeTab ?? (pathname.startsWith("/predict") ? "predict" : undefined);
@@ -122,11 +144,40 @@ function AppHeader({
         )}
       </div>
 
-      <div className="text-right leading-none">
-        <div className="rainbow-text text-lg font-bold">
-          {profile ? profile.total_points : "—"}
-        </div>
-        <div className="text-[10px] text-foreground/50">points</div>
+      <div className="relative text-right leading-none" ref={ref}>
+        <button
+          type="button"
+          className="cursor-pointer text-right leading-none"
+          onClick={() => setShowTxs((v) => !v)}
+        >
+          <div className="rainbow-text text-lg font-bold">
+            {profile ? profile.total_points : "—"}
+          </div>
+          <div className="text-[10px] text-foreground/50">points</div>
+        </button>
+
+        {showTxs && (
+          <div
+            className="glass absolute right-0 top-10 z-50 flex w-56 flex-col gap-1 p-3 text-sm shadow-xl"
+            style={{ borderColor: "rgba(255,255,255,0.2)" }}
+          >
+            <div className="mb-1 text-xs font-bold text-foreground/50">RECENT</div>
+            {txs.length === 0 && (
+              <div className="text-xs text-foreground/40">No settled bets yet</div>
+            )}
+            {txs.map((tx, i) => (
+              <div key={i} className="flex items-center justify-between">
+                <span className="text-foreground/70">{tx.label}</span>
+                <span
+                  className="font-bold tabular-nums"
+                  style={{ color: tx.points > 0 ? "var(--c4)" : "var(--c1)" }}
+                >
+                  {tx.points > 0 ? "+" : ""}{tx.points} pts
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </nav>
   );

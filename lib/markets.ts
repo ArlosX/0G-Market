@@ -10,6 +10,7 @@ export type LiveMarket = {
 };
 
 const SYMBOLS = [
+  { symbol: "0G", name: "0G Network" },
   { symbol: "BTC", name: "Bitcoin" },
   { symbol: "ETH", name: "Ethereum" },
   { symbol: "SOL", name: "Solana" },

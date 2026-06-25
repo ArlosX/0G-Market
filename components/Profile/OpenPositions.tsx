@@ -32,7 +32,7 @@ function fmt(price: number | null) {
 }
 
 export default function OpenPositions({ onPointsChange }: { onPointsChange?: () => void }) {
-  const { token } = useAuth();
+  const { token, refresh } = useAuth();
   const [positions, setPositions] = useState<Position[]>([]);
   const [loading, setLoading] = useState(true);
   const [, tick] = useState(0);
@@ -40,7 +40,13 @@ export default function OpenPositions({ onPointsChange }: { onPointsChange?: () 
   const load = useCallback(async () => {
     if (!token) return;
     // Trigger auto-settlement first.
-    await fetch("/api/settle/auto", { method: "POST" }).catch(() => null);
+    const settleRes = await fetch("/api/settle/auto", { method: "POST" }).catch(() => null);
+    const settled = settleRes ? await settleRes.json().catch(() => ({ settled: 0 })) : { settled: 0 };
+
+    // If any rounds were settled, refresh the profile so header points update.
+    if (settled.settled > 0) {
+      await refresh();
+    }
 
     const res = await fetch("/api/predict", {
       headers: { Authorization: `Bearer ${token}` },
@@ -51,7 +57,7 @@ export default function OpenPositions({ onPointsChange }: { onPointsChange?: () 
     setPositions(d.predictions ?? []);
     setLoading(false);
     onPointsChange?.();
-  }, [token, onPointsChange]);
+  }, [token, refresh, onPointsChange]);
 
   useEffect(() => { load(); }, [load]);
 

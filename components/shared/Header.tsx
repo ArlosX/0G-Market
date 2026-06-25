@@ -44,10 +44,11 @@ function PublicHeader() {
       <Logo />
       <div className="ml-auto flex items-center gap-3 text-sm sm:gap-6 sm:text-base">
         {PUBLIC_LINKS.map((l) => (
-          <a key={l.label} href={l.href} target="_blank" rel="noreferrer" className="nav-link">
+          <a key={l.label} href={l.href} target="_blank" rel="noreferrer" className="nav-link hidden sm:inline">
             {l.label}
           </a>
         ))}
+        <a href="/auth" className="btn-iri px-4 py-1.5 text-sm sm:hidden">Enter</a>
       </div>
     </nav>
   );

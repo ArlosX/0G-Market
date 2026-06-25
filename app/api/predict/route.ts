@@ -17,14 +17,25 @@ export async function GET(req: Request) {
   const admin = getSupabaseAdmin();
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
 
-  const { data: predictions } = await admin
-    .from("predictions")
-    .select("*, rounds(closes_at, open_price, close_price, market_symbol)")
-    .eq("username", profile.username)
-    .or(`status.eq.open,and(status.in.(won,lost),settled_at.gte.${since})`)
-    .order("created_at", { ascending: false });
+  const [{ data: open }, { data: settled }] = await Promise.all([
+    admin
+      .from("predictions")
+      .select("*, rounds(closes_at, open_price, close_price, market_symbol)")
+      .eq("username", profile.username)
+      .eq("status", "open")
+      .order("created_at", { ascending: false }),
+    admin
+      .from("predictions")
+      .select("*, rounds(closes_at, open_price, close_price, market_symbol)")
+      .eq("username", profile.username)
+      .in("status", ["won", "lost"])
+      .gte("settled_at", since)
+      .order("settled_at", { ascending: false })
+      .limit(10),
+  ]);
 
-  return NextResponse.json({ predictions: predictions ?? [] });
+  const predictions = [...(open ?? []), ...(settled ?? [])];
+  return NextResponse.json({ predictions });
 }
 
 export async function POST(req: Request) {

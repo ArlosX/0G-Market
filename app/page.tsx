@@ -13,25 +13,16 @@ export default function Home() {
 
       <div className="relative z-10 flex min-h-dvh items-end justify-center px-6 pb-12 sm:pb-16">
         <div className="glass flex max-w-xl flex-col items-center gap-2 px-8 py-4 text-center">
-          <span className="rainbow-text text-sm font-semibold tracking-wide uppercase">
-            Built on 0G
-          </span>
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            Predict the market
+            Predict the market,
             <br />
-            <span className="rainbow-text">Climb the leaderboard</span>
+            <span className="rainbow-text">climb the leaderboard</span>
           </h1>
-          <p className="text-foreground/75">
-            A points-based prediction market with no real money, just skill
+          <p className="text-sm text-foreground/55 max-w-xs">
+            Points-based crypto prediction — no real money, just skill
           </p>
-          <ul className="flex flex-col gap-1 text-sm text-foreground/70">
-            <li>Call the market each day, up or down</li>
-            <li>Earn points by being right, harder calls pay more</li>
-            <li>Keep your streak and climb the leaderboard</li>
-            <li>Invite friends and earn a share of their points</li>
-          </ul>
-          <a href="/auth" className="btn-iri mt-1 px-8 py-3 text-lg">
-            Start
+          <a href="/auth" className="btn-iri btn-pulse mt-1 px-10 py-3.5 text-lg font-bold">
+            Start playing →
           </a>
         </div>
       </div>

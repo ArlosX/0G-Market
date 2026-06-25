@@ -54,6 +54,16 @@ export default function PredictView() {
       </h1>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {markets.length === 0 && (
+          <>
+            <div className="skeleton col-span-1 sm:col-span-2 lg:col-span-3 h-44" />
+            {[...Array(6)].map((_, i) => (
+              <div key={i} className="skeleton h-32" style={{ animationDelay: `${i * 0.07}s` }} />
+            ))}
+          </>
+        )}
+      </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {/* 0G featured card — full width */}
         {(() => {
           const zg = markets.find((m) => m.symbol === "0G");

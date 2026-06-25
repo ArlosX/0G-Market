@@ -55,6 +55,17 @@ export default function AgentView() {
     }
   };
 
+  const TypingIndicator = () => (
+    <div className="flex items-end gap-2">
+      <Image src="/panda-agent.png" alt="" width={64} height={64} unoptimized className="h-8 w-8 shrink-0 object-contain" />
+      <div className="glass flex items-center gap-1.5 rounded-2xl px-4 py-3">
+        <span className="typing-dot" />
+        <span className="typing-dot" />
+        <span className="typing-dot" />
+      </div>
+    </div>
+  );
+
   return (
     <div className="mx-auto flex min-h-dvh max-w-2xl flex-col gap-4 px-5 pt-28 pb-12">
       {/* Character */}
@@ -71,6 +82,7 @@ export default function AgentView() {
       {/* Chat */}
       <div className="glass flex flex-col gap-3 p-5">
         <div className="flex flex-col gap-2">
+          {busy && <TypingIndicator />}
           {msgs.map((m, i) => (
             <div
               key={i}

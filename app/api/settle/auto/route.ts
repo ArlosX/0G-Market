@@ -55,6 +55,37 @@ export async function POST() {
       const { reward } = calcReward(pred.stake_points, 50, pred.direction);
       const rewardPts = won ? reward : 0;
 
+      // Credit points BEFORE marking prediction settled.
+      // If the user update fails, prediction stays "open" and will be retried next load.
+      if (won && rewardPts > 0) {
+        const { data: user } = await admin
+          .from("users")
+          .select("total_points, streak_count, last_predict_date")
+          .eq("username", pred.username)
+          .single();
+
+        if (!user) continue; // skip this pred, leave it open to retry
+
+        const today = new Date().toISOString().slice(0, 10);
+        const isNewDay = user.last_predict_date !== today;
+        const streakBonus = isNewDay ? STREAK_BONUS : 0;
+        const earned = Math.min(rewardPts + streakBonus, DAILY_POINT_CAP);
+
+        const { error: pointsErr } = await admin
+          .from("users")
+          .update({
+            total_points: user.total_points + earned,
+            streak_count: isNewDay ? user.streak_count + 1 : user.streak_count,
+            last_predict_date: today,
+          })
+          .eq("username", pred.username);
+
+        if (pointsErr) continue; // leave prediction open to retry
+
+        await creditReferrals(pred.username, earned, admin);
+      }
+
+      // Only now mark the prediction settled.
       await admin
         .from("predictions")
         .update({
@@ -64,31 +95,6 @@ export async function POST() {
         })
         .eq("id", pred.id);
 
-      if (won && rewardPts > 0) {
-        const { data: user } = await admin
-          .from("users")
-          .select("total_points, streak_count, last_predict_date")
-          .eq("username", pred.username)
-          .single();
-
-        if (user) {
-          const today = new Date().toISOString().slice(0, 10);
-          const isNewDay = user.last_predict_date !== today;
-          const streakBonus = isNewDay ? STREAK_BONUS : 0;
-          const earned = Math.min(rewardPts + streakBonus, DAILY_POINT_CAP);
-
-          await admin
-            .from("users")
-            .update({
-              total_points: user.total_points + earned,
-              streak_count: isNewDay ? user.streak_count + 1 : user.streak_count,
-              last_predict_date: today,
-            })
-            .eq("username", pred.username);
-
-          await creditReferrals(pred.username, earned, admin);
-        }
-      }
       totalSettled++;
     }
 

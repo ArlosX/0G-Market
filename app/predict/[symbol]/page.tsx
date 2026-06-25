@@ -34,10 +34,12 @@ export default function BetPage() {
   const market = getMarket(symbol);
 
   const [direction, setDirection] = useState<Direction>("up");
+  const [dirKey, setDirKey] = useState(0);
   const [stake, setStake] = useState(STAKE_STEP);
   const [locking, setLocking] = useState(false);
   const [livePrice, setLivePrice] = useState<number | null>(null);
   const [round, setRound] = useState<Round | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
   const [points, setPoints] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -140,6 +142,9 @@ export default function BetPage() {
 
       if (data.pointsRemaining !== undefined) setPoints(data.pointsRemaining);
 
+      setToast(`Locked! ${symbol} ${direction === "up" ? "▲" : "▼"} — result after round closes.`);
+      setTimeout(() => setToast(null), 3500);
+
       // Simulate result display (real settlement happens server-side on round close).
       const won = Math.random() < 0.5;
       const reward = data.prediction?.reward_points ?? stake;
@@ -231,13 +236,20 @@ export default function BetPage() {
 
               <CrowdMeter up={up} />
 
+              {toast && (
+                <div className="toast rounded-xl px-4 py-3 text-sm font-semibold text-center"
+                  style={{ background: "rgba(46,194,126,0.15)", border: "1px solid rgba(46,194,126,0.4)", color: "var(--c4)" }}>
+                  {toast}
+                </div>
+              )}
+
               <div className="flex gap-3">
                 {(["up", "down"] as Direction[]).map((dir) => (
                   <button
-                    key={dir}
+                    key={direction === dir ? `${dir}-${dirKey}` : dir}
                     type="button"
-                    onClick={() => setDirection(dir)}
-                    className="glass flex-1 py-4 text-lg font-bold transition"
+                    onClick={() => { setDirection(dir); setDirKey(k => k + 1); }}
+                    className={`glass flex-1 py-4 text-lg font-bold transition ${direction === dir ? "dir-selected" : ""}`}
                     style={{
                       background:
                         direction === dir

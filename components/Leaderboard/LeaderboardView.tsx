@@ -58,7 +58,11 @@ export default function LeaderboardView() {
       </h1>
 
       {loading && (
-        <div className="glass p-4 text-center text-sm text-foreground/50">Loading…</div>
+        <>
+          {[...Array(5)].map((_, i) => (
+            <div key={i} className="skeleton h-16 w-full" style={{ animationDelay: `${i * 0.07}s` }} />
+          ))}
+        </>
       )}
 
       {!loading && leaders.length === 0 && (
@@ -68,7 +72,9 @@ export default function LeaderboardView() {
       )}
 
       {leaders.map((l, i) => (
-        <Row key={l.username} rank={i + 1} {...l} />
+        <div key={l.username} className="leaderboard-row" style={{ animationDelay: `${i * 0.06}s` }}>
+          <Row rank={i + 1} {...l} />
+        </div>
       ))}
 
       {myRank && (
